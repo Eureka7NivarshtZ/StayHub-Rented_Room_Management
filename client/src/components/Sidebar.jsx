@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const items = [
   { key: "/dashboard", icon: <HomeOutlined />, label: "Tổng quan" },
+  { key: "/properties", icon: <ApartmentOutlined />, label: "Khu trọ" },
   { key: "/rooms", icon: <AppstoreOutlined />, label: "Phòng" },
   { key: "/tenants", icon: <TeamOutlined />, label: "Người thuê" },
   { key: "/contracts", icon: <FileTextOutlined />, label: "Hợp đồng" },
