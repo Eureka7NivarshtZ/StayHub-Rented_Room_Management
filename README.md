@@ -49,7 +49,21 @@ The system follows a model in which one landlord can manage multiple rental prop
 - **Deployment:**Frontend: Vercel,Backend + Database: Railway.
 
 ## 6. Project Structure
-*The project structure will be updated throughout the development process.*
+```
+StayHub/
+├── client/            React + Vite + Ant Design
+├── server/            Express + MySQL (mysql2)
+│   ├── scripts/       initDb.js (tạo DB), seed.js (dữ liệu mẫu)
+│   └── src/           config, controllers, routes, middleware, utils
+└── database/          schema.sql (users, properties, rooms, tenants, contracts,
+                       services, utility_readings, invoices, invoice_items, payments + 2 view)
+```
+
+### Chạy dự án
+1. Bật MySQL 8.0.16+ và chỉnh `server/.env` (xem `server/.env.example`).
+2. `cd server && npm install && npm run db:setup` (tạo DB + tài khoản demo `demo@stayhub.vn` / `123456`).
+3. `npm run dev` (API: http://localhost:5000, kiểm tra DB tại `/api/health`).
+4. `cd client && npm install && npm run dev` (http://localhost:5173).
 
 ## 7. Project Status
 The project is currently in the analysis, design, and development planning phase.
