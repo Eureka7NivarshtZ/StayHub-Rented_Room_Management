@@ -1,8 +1,15 @@
 import { Router } from "express";
 import auth from "../middleware/authMiddleware.js";
+import * as c from "../controllers/utilityController.js";
 const r = Router();
 r.use(auth);
-r.get("/", (_q, s) =>
-  s.json({ data: [], message: "API điện nước đang chờ triển khai." }),
-);
+r.get("/services", c.listServices);
+r.post("/services", c.createService);
+r.put("/services/:id", c.updateService);
+r.delete("/services/:id", c.removeService);
+r.get("/readings", c.listReadings);
+r.get("/readings/suggest", c.suggestReading);
+r.post("/readings", c.createReading);
+r.put("/readings/:id", c.updateReading);
+r.delete("/readings/:id", c.removeReading);
 export default r;
