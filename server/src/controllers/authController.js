@@ -1,6 +1,8 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
+import { HttpError } from "../utils/http.js";
+import { phone as vPhone, requiredStr } from "../utils/validate.js";
 function token(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: "landlord" },
@@ -68,4 +70,46 @@ export async function login(req, res, next) {
   } catch (e) {
     next(e);
   }
+}
+
+export async function me(req, res) {
+  const [rows] = await pool.execute(
+    "SELECT id,full_name AS fullName,email,phone FROM users WHERE id=?",
+    [req.user.id],
+  );
+  if (!rows.length) throw new HttpError(404, "Không tìm thấy tài khoản.");
+  res.json({ user: rows[0] });
+}
+
+export async function updateProfile(req, res) {
+  const fullName = requiredStr(req.body.fullName, "họ tên", 150);
+  const phone = vPhone(req.body.phone);
+  await pool.execute("UPDATE users SET full_name=?, phone=? WHERE id=?", [
+    fullName,
+    phone,
+    req.user.id,
+  ]);
+  const [rows] = await pool.execute(
+    "SELECT id,full_name AS fullName,email,phone FROM users WHERE id=?",
+    [req.user.id],
+  );
+  res.json({ message: "Đã cập nhật thông tin.", user: rows[0] });
+}
+
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword)
+    throw new HttpError(400, "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới.");
+  if (newPassword.length < 6)
+    throw new HttpError(400, "Mật khẩu mới phải có ít nhất 6 ký tự.");
+  const [rows] = await pool.execute("SELECT password_hash FROM users WHERE id=?", [
+    req.user.id,
+  ]);
+  if (!rows.length || !(await bcrypt.compare(currentPassword, rows[0].password_hash)))
+    throw new HttpError(400, "Mật khẩu hiện tại không chính xác.");
+  await pool.execute("UPDATE users SET password_hash=? WHERE id=?", [
+    await bcrypt.hash(newPassword, 12),
+    req.user.id,
+  ]);
+  res.json({ message: "Đã đổi mật khẩu." });
 }
