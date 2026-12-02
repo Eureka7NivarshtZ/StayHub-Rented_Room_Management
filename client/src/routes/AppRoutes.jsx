@@ -6,6 +6,7 @@ import Landing from "../pages/Landing/Landing";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import Dashboard from "../pages/Dashboard/Dashboard";
+import Properties from "../pages/Properties/Properties";
 import Rooms from "../pages/Rooms/Rooms";
 import Tenants from "../pages/Tenants/Tenants";
 import Contracts from "../pages/Contracts/Contracts";
@@ -25,6 +26,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/properties" element={<Properties />} />
           <Route path="/rooms" element={<Rooms />} />
           <Route path="/tenants" element={<Tenants />} />
           <Route path="/contracts" element={<Contracts />} />

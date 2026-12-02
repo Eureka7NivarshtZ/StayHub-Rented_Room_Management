@@ -32,6 +32,9 @@ export function AuthProvider({ children }) {
         setUser(r.user);
         return r;
       },
+      updateUser(u) {
+        setUser(u);
+      },
       signOut() {
         localStorage.removeItem("stayhub_token");
         localStorage.removeItem("stayhub_user");

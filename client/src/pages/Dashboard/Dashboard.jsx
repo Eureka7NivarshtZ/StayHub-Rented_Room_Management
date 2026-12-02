@@ -1,100 +1,85 @@
-import { Card, Col, Row, Statistic, Table, Tag } from "antd";
-import {
-  HomeOutlined,
-  AppstoreOutlined,
-  TeamOutlined,
-  DollarOutlined,
-} from "@ant-design/icons";
-const data = [
-  {
-    key: 1,
-    room: "P.101",
-    property: "Khu trọ A",
-    tenant: "Nguyễn Minh Anh",
-    status: "Đang thuê",
-  },
-  {
-    key: 2,
-    room: "P.102",
-    property: "Khu trọ A",
-    tenant: "Trần Hoàng Nam",
-    status: "Đang thuê",
-  },
-  {
-    key: 3,
-    room: "P.201",
-    property: "Khu trọ B",
-    tenant: "Chưa có người thuê",
-    status: "Phòng trống",
-  },
-];
-const columns = [
-  { title: "Phòng", dataIndex: "room" },
-  { title: "Khu trọ", dataIndex: "property" },
-  { title: "Người thuê", dataIndex: "tenant" },
-  {
-    title: "Trạng thái",
-    dataIndex: "status",
-    render: (s) => (
-      <Tag color={s === "Đang thuê" ? "success" : "default"}>{s}</Tag>
-    ),
-  },
-];
+import { Card, Col, Empty, Row, Statistic, Table, Tag } from "antd";
+import { AppstoreOutlined, DollarOutlined, HomeOutlined, TeamOutlined, WarningOutlined } from "@ant-design/icons";
+import PageHeader from "../../components/common/PageHeader";
+import StatusTag from "../../components/common/StatusTag";
+import useLoad from "../../hooks/useLoad";
+import { dashboardApi } from "../../services/stayhubService";
+import { fmtDate, money, ROOM_STATUS } from "../../utils/format";
+
 export default function Dashboard() {
+  const [d, loading] = useLoad(() => dashboardApi.get(), [], null);
+  if (!d) return <PageHeader title="Tổng quan" description={loading ? "Đang tải dữ liệu..." : "Không có dữ liệu."} />;
+
+  const stat = (title, value, icon, extra = {}) => (
+    <Col xs={24} sm={12} xl={6}>
+      <Card><Statistic title={title} value={value} prefix={icon} {...extra} /></Card>
+    </Col>
+  );
+
   return (
     <div>
-      <h1 className="page-heading">Tổng quan</h1>
-      <p className="page-description">
-        Theo dõi tình hình hoạt động các khu trọ của bạn.
-      </p>
+      <PageHeader title="Tổng quan" description="Theo dõi tình hình hoạt động các khu trọ của bạn." />
       <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} xl={6}>
-          <Card>
-            <Statistic
-              title="Tổng khu trọ"
-              value={2}
-              prefix={<HomeOutlined />}
-            />
+        {stat("Tổng khu trọ", d.propertyCount, <HomeOutlined />)}
+        {stat("Tổng số phòng", d.roomCount, <AppstoreOutlined />, { suffix: `/ ${d.vacantCount} trống` })}
+        {stat("Đang có người thuê", d.occupiedCount, <TeamOutlined />)}
+        {stat("Thu trong tháng", d.revenueThisMonth, <DollarOutlined />, { formatter: (v) => money(v) })}
+        {stat("Công nợ phải thu", d.totalDebt, <WarningOutlined />, { formatter: (v) => money(v), valueStyle: d.totalDebt > 0 ? { color: "#cf1322" } : undefined })}
+        {stat("Hóa đơn quá hạn", d.overdueCount, <WarningOutlined />, { suffix: `/ ${d.openInvoiceCount} chưa thu đủ` })}
+        {stat("Phòng giữ chỗ", d.holdingCount, <AppstoreOutlined />)}
+        {stat("Phòng bảo trì", d.maintenanceCount, <AppstoreOutlined />)}
+      </Row>
+
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col xs={24} xl={12}>
+          <Card title="Hợp đồng sắp hết hạn (30 ngày)">
+            <Table size="small" rowKey="contractId" pagination={false} dataSource={d.expiringContracts}
+              locale={{ emptyText: <Empty description="Không có" /> }}
+              columns={[
+                { title: "Phòng", render: (_, r) => `${r.propertyName} - ${r.roomName}` },
+                { title: "Người thuê", dataIndex: "tenantName" },
+                { title: "Hết hạn", dataIndex: "endDate", render: fmtDate },
+                { title: "Còn", dataIndex: "daysLeft", render: (v) => (v < 0 ? <Tag color="error">Quá {-v} ngày</Tag> : <Tag color="warning">{v} ngày</Tag>) },
+              ]} />
           </Card>
         </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <Card>
-            <Statistic
-              title="Tổng số phòng"
-              value={24}
-              prefix={<AppstoreOutlined />}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <Card>
-            <Statistic
-              title="Đang có người thuê"
-              value={18}
-              prefix={<TeamOutlined />}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <Card>
-            <Statistic
-              title="Doanh thu tháng"
-              value={36.5}
-              precision={1}
-              suffix="triệu"
-              prefix={<DollarOutlined />}
-            />
+        <Col xs={24} xl={12}>
+          <Card title="Hóa đơn quá hạn">
+            <Table size="small" rowKey="invoiceId" pagination={false} dataSource={d.overdueInvoices}
+              locale={{ emptyText: <Empty description="Không có" /> }}
+              columns={[
+                { title: "Phòng", render: (_, r) => `${r.propertyName} - ${r.roomName}` },
+                { title: "Người thuê", dataIndex: "tenantName" },
+                { title: "Hạn", dataIndex: "dueDate", render: fmtDate },
+                { title: "Còn nợ", dataIndex: "balance", render: (v) => <b style={{ color: "#cf1322" }}>{money(v)}</b> },
+              ]} />
           </Card>
         </Col>
       </Row>
-      <Card title="Tình trạng phòng gần đây" style={{ marginTop: 24 }}>
-        <Table
-          columns={columns}
-          dataSource={data}
-          pagination={false}
-          scroll={{ x: true }}
-        />
-      </Card>
+
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col xs={24} xl={14}>
+          <Card title="Tình trạng phòng">
+            <Table size="small" rowKey="roomId" pagination={false} dataSource={d.rooms} scroll={{ x: true }}
+              columns={[
+                { title: "Phòng", dataIndex: "roomName" },
+                { title: "Khu trọ", dataIndex: "propertyName" },
+                { title: "Người thuê", dataIndex: "tenantName", render: (v) => v || "Chưa có người thuê" },
+                { title: "Trạng thái", dataIndex: "displayRoomStatus", render: (v) => <StatusTag map={ROOM_STATUS} value={v} /> },
+              ]} />
+          </Card>
+        </Col>
+        <Col xs={24} xl={10}>
+          <Card title="Doanh thu 6 tháng gần nhất">
+            <Table size="small" rowKey="month" pagination={false} dataSource={d.monthlyRevenue}
+              locale={{ emptyText: <Empty description="Chưa có khoản thu" /> }}
+              columns={[
+                { title: "Tháng", dataIndex: "month" },
+                { title: "Đã thu", dataIndex: "revenue", render: money },
+              ]} />
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 }

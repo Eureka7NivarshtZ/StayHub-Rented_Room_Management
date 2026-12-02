@@ -1,8 +1,13 @@
 import { Router } from "express";
 import auth from "../middleware/authMiddleware.js";
+import { list, getOne, create, update, activate, terminate, cancel } from "../controllers/contractController.js";
 const r = Router();
 r.use(auth);
-r.get("/", (_q, s) =>
-  s.json({ data: [], message: "API hợp đồng đang chờ triển khai." }),
-);
+r.get("/", list);
+r.post("/", create);
+r.get("/:id", getOne);
+r.put("/:id", update);
+r.post("/:id/activate", activate);
+r.post("/:id/terminate", terminate);
+r.post("/:id/cancel", cancel);
 export default r;

@@ -1,8 +1,15 @@
 import { Router } from "express";
 import auth from "../middleware/authMiddleware.js";
+import * as c from "../controllers/invoiceController.js";
 const r = Router();
 r.use(auth);
-r.get("/", (_q, s) =>
-  s.json({ data: [], message: "API hóa đơn đang chờ triển khai." }),
-);
+r.get("/", c.list);
+r.get("/preview", c.preview);
+r.post("/", c.create);
+r.get("/:id", c.getOne);
+r.put("/:id", c.update);
+r.post("/:id/items", c.addItem);
+r.delete("/:id/items/:itemId", c.removeItem);
+r.post("/:id/payments", c.addPayment);
+r.post("/:id/cancel", c.cancel);
 export default r;

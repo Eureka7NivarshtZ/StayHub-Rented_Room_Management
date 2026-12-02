@@ -1,0 +1,10 @@
+import { Router } from "express";
+import auth from "../middleware/authMiddleware.js";
+import { list, create, update, remove } from "../controllers/propertyController.js";
+const r = Router();
+r.use(auth);
+r.get("/", list);
+r.post("/", create);
+r.put("/:id", update);
+r.delete("/:id", remove);
+export default r;

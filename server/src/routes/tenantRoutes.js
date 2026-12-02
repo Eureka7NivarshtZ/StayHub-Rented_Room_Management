@@ -1,8 +1,10 @@
 import { Router } from "express";
 import auth from "../middleware/authMiddleware.js";
+import { list, create, update, remove } from "../controllers/tenantController.js";
 const r = Router();
 r.use(auth);
-r.get("/", (_q, s) =>
-  s.json({ data: [], message: "API người thuê đang chờ triển khai." }),
-);
+r.get("/", list);
+r.post("/", create);
+r.put("/:id", update);
+r.delete("/:id", remove);
 export default r;
