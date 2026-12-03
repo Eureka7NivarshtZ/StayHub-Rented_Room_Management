@@ -29,7 +29,7 @@ export async function getOwnedProperty(db, ownerId, propertyId, lock = false) {
 }
 export async function getOwnedRoom(db, ownerId, roomId, lock = false) {
   const [rows] = await db.query(
-    `SELECT r.*, p.property_name FROM rooms r JOIN properties p ON p.property_id=r.property_id
+    `SELECT r.*, p.property_name, p.ward AS property_ward FROM rooms r JOIN properties p ON p.property_id=r.property_id
      WHERE r.room_id=? AND p.owner_id=?${lockOf("r", lock)}`,
     [roomId, ownerId],
   );

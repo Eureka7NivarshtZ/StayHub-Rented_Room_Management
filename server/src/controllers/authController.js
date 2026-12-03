@@ -5,7 +5,7 @@ import { HttpError } from "../utils/http.js";
 import { phone as vPhone, requiredStr } from "../utils/validate.js";
 function token(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, role: "landlord" },
+    { id: user.id, email: user.email, role: user.role || "landlord" },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || "1d" },
   );
@@ -13,6 +13,7 @@ function token(user) {
 export async function register(req, res, next) {
   try {
     const { fullName, email, phone, password } = req.body;
+    const role = req.body.role === "tenant" ? "tenant" : "landlord";
     if (!fullName?.trim() || !email?.trim() || !password)
       return res
         .status(400)
@@ -29,14 +30,15 @@ export async function register(req, res, next) {
       return res.status(409).json({ message: "Email này đã được đăng ký." });
     const hash = await bcrypt.hash(password, 12);
     const [result] = await pool.execute(
-      "INSERT INTO users(full_name,email,phone,password_hash) VALUES(?,?,?,?)",
-      [fullName.trim(), normalized, phone || null, hash],
+      "INSERT INTO users(full_name,email,phone,role,password_hash) VALUES(?,?,?,?,?)",
+      [fullName.trim(), normalized, phone || null, role, hash],
     );
     const user = {
       id: result.insertId,
       fullName: fullName.trim(),
       email: normalized,
       phone: phone || null,
+      role,
     };
     res
       .status(201)
@@ -53,7 +55,7 @@ export async function login(req, res, next) {
         .status(400)
         .json({ message: "Vui lòng nhập email và mật khẩu." });
     const [rows] = await pool.execute(
-      "SELECT id,full_name AS fullName,email,phone,password_hash FROM users WHERE email=?",
+      "SELECT id,full_name AS fullName,email,phone,role,password_hash FROM users WHERE email=?",
       [email.trim().toLowerCase()],
     );
     if (!rows.length)
@@ -74,7 +76,7 @@ export async function login(req, res, next) {
 
 export async function me(req, res) {
   const [rows] = await pool.execute(
-    "SELECT id,full_name AS fullName,email,phone FROM users WHERE id=?",
+    "SELECT id,full_name AS fullName,email,phone,role FROM users WHERE id=?",
     [req.user.id],
   );
   if (!rows.length) throw new HttpError(404, "Không tìm thấy tài khoản.");
@@ -90,7 +92,7 @@ export async function updateProfile(req, res) {
     req.user.id,
   ]);
   const [rows] = await pool.execute(
-    "SELECT id,full_name AS fullName,email,phone FROM users WHERE id=?",
+    "SELECT id,full_name AS fullName,email,phone,role FROM users WHERE id=?",
     [req.user.id],
   );
   res.json({ message: "Đã cập nhật thông tin.", user: rows[0] });
