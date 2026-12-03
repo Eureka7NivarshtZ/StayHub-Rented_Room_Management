@@ -1,5 +1,6 @@
 CREATE DATABASE IF NOT EXISTS stayhub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE stayhub;
+SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
 -- Tai khoan chu tro (da co san)
 CREATE TABLE IF NOT EXISTS users (
@@ -7,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
  full_name VARCHAR(150) NOT NULL,
  email VARCHAR(190) NOT NULL UNIQUE,
  phone VARCHAR(20) NULL,
+ role ENUM('landlord','tenant') NOT NULL DEFAULT 'landlord',
  password_hash VARCHAR(255) NOT NULL,
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -19,8 +21,11 @@ CREATE TABLE IF NOT EXISTS properties (
   property_name VARCHAR(150) NOT NULL,
   address VARCHAR(300) NULL,
   description VARCHAR(500) NULL,
+  district VARCHAR(50) NULL,
+  ward VARCHAR(80) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_properties_area (district, ward),
   CONSTRAINT fk_properties_owner FOREIGN KEY (owner_id)
     REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT uq_property_owner_name UNIQUE (owner_id, property_name)
@@ -37,6 +42,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   default_deposit DECIMAL(12,2) NOT NULL DEFAULT 0,
   max_occupants TINYINT UNSIGNED NULL,
   operational_status ENUM('active','maintenance','inactive') NOT NULL DEFAULT 'active',
+  is_listed TINYINT(1) NOT NULL DEFAULT 0,
   note VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -44,13 +50,15 @@ CREATE TABLE IF NOT EXISTS rooms (
     REFERENCES properties(property_id) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT uq_room_property_name UNIQUE (property_id, room_name),
   CONSTRAINT chk_room_money CHECK (listed_rent >= 0 AND default_deposit >= 0),
-  KEY idx_rooms_status (operational_status)
+  KEY idx_rooms_status (operational_status),
+  KEY idx_rooms_listed (is_listed)
 ) ENGINE=InnoDB;
 
 -- Nguoi thue thuoc ve mot chu tro.
 CREATE TABLE IF NOT EXISTS tenants (
   tenant_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   owner_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NULL,
   full_name VARCHAR(150) NOT NULL,
   phone VARCHAR(20) NULL,
   email VARCHAR(190) NULL,
@@ -62,6 +70,9 @@ CREATE TABLE IF NOT EXISTS tenants (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_tenants_owner FOREIGN KEY (owner_id)
     REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_tenants_user FOREIGN KEY (user_id)
+    REFERENCES users(id) ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT uq_tenant_owner_user UNIQUE (owner_id, user_id),
   CONSTRAINT uq_tenant_owner_idnumber UNIQUE (owner_id, id_number),
   KEY idx_tenants_name (full_name),
   KEY idx_tenants_phone (phone)
@@ -197,6 +208,53 @@ CREATE TABLE IF NOT EXISTS payments (
   CONSTRAINT chk_payment_amount CHECK (amount > 0),
   UNIQUE KEY uq_payment_reference (reference_code),
   KEY idx_payments_invoice_date (invoice_id, paid_at)
+) ENGINE=InnoDB;
+
+-- Anh phong (link Cloudinary), phong dau tien (sort_order nho nhat) la anh bia.
+CREATE TABLE IF NOT EXISTS room_images (
+  image_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  room_id BIGINT UNSIGNED NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_room_images_room FOREIGN KEY (room_id)
+    REFERENCES rooms(room_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  KEY idx_room_images_room (room_id, sort_order)
+) ENGINE=InnoDB;
+
+-- Yeu cau thue phong do nguoi thue (tai khoan role tenant) gui toi chu tro. Cung la "cuoc tro chuyen".
+CREATE TABLE IF NOT EXISTS rental_requests (
+  request_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  room_id BIGINT UNSIGNED NOT NULL,
+  tenant_user_id BIGINT UNSIGNED NOT NULL,
+  message VARCHAR(500) NULL,
+  desired_move_in DATE NULL,
+  status ENUM('pending','accepted','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  responded_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_requests_room FOREIGN KEY (room_id)
+    REFERENCES rooms(room_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_requests_user FOREIGN KEY (tenant_user_id)
+    REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  KEY idx_requests_user (tenant_user_id, status),
+  KEY idx_requests_room (room_id, status)
+) ENGINE=InnoDB;
+
+-- Tin nhan chat giua chu tro va nguoi thue trong mot yeu cau thue.
+CREATE TABLE IF NOT EXISTS messages (
+  message_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  request_id BIGINT UNSIGNED NOT NULL,
+  sender_id BIGINT UNSIGNED NOT NULL,
+  body VARCHAR(2000) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  CONSTRAINT fk_messages_request FOREIGN KEY (request_id)
+    REFERENCES rental_requests(request_id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id)
+    REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  KEY idx_messages_request (request_id, message_id),
+  KEY idx_messages_unread (request_id, sender_id, read_at)
 ) ENGINE=InnoDB;
 
 -- Tong phat sinh, da thu, con lai; trang thai thu duoc suy ra.

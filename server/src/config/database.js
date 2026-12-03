@@ -15,6 +15,8 @@ export const dbConfig = {
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "stayhub",
+  // Chỉ bật (true) khi MySQL chạy trên máy bạn và gặp lỗi PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED.
+  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
 };
 
 const pool = mysql.createPool({
@@ -22,6 +24,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  // Phải trùng collation của view (tạo bằng Workbench/MySQL 8) để tránh lỗi "Illegal mix of collations"
   charset: "UTF8MB4_0900_AI_CI",
   dateStrings: true, // DATE/DATETIME trả về chuỗi, tránh lệch múi giờ
   decimalNumbers: true, // DECIMAL/SUM trả về number thay vì chuỗi

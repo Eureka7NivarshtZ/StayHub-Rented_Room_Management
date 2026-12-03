@@ -1,26 +1,31 @@
 import { useState } from "react";
-import { Alert, Button, Form, Input, message } from "antd";
+import { Alert, Button, Form, Input, Radio, message } from "antd";
 import {
   LockOutlined,
   MailOutlined,
   PhoneOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import "./Auth.scss";
 export default function Register() {
   const [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     { signUp } = useAuth(),
-    nav = useNavigate();
+    nav = useNavigate(),
+    loc = useLocation(),
+    [params] = useSearchParams();
   async function submit(v) {
     setLoading(true);
     setError("");
     try {
-      await signUp(v);
+      const r = await signUp(v);
       message.success("Đăng ký thành công");
-      nav("/dashboard", { replace: true });
+      const from = loc.state?.from;
+      const isTenant = r.user?.role === "tenant";
+      const ok = from && (isTenant ? from.startsWith("/tenant") : !from.startsWith("/tenant"));
+      nav(ok ? from : isTenant ? "/tenant" : "/dashboard", { replace: true });
     } catch (e) {
       setError(
         e.response?.data?.message || "Không thể đăng ký. Vui lòng thử lại.",
@@ -46,7 +51,7 @@ export default function Register() {
         <div className="auth-form">
           <h2>Tạo tài khoản</h2>
           <div className="auth-subtitle">
-            Đăng ký tài khoản dành cho chủ trọ.
+            Chọn loại tài khoản bạn cần.
           </div>
           {error && (
             <Alert
@@ -56,7 +61,10 @@ export default function Register() {
               style={{ marginBottom: 16 }}
             />
           )}
-          <Form layout="vertical" size="large" onFinish={submit}>
+          <Form layout="vertical" size="large" onFinish={submit} initialValues={{ role: params.get("role") === "tenant" ? "tenant" : "landlord" }}>
+            <Form.Item name="role" label="Bạn là">
+              <Radio.Group optionType="button" buttonStyle="solid" options={[{ value: "landlord", label: "Chủ trọ" }, { value: "tenant", label: "Người thuê" }]} />
+            </Form.Item>
             <Form.Item
               label="Họ và tên"
               name="fullName"

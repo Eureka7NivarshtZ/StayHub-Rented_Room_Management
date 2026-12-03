@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Button, Card, Form, Input, Modal, Popconfirm, Space, Table, message } from "antd";
+import { useEffect } from "react";
+import { Button, Card, Form, Input, Modal, Popconfirm, Select, Space, Table, message } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import PageHeader from "../../components/common/PageHeader";
 import useLoad from "../../hooks/useLoad";
-import { propertyApi } from "../../services/stayhubService";
+import { propertyApi, publicApi } from "../../services/stayhubService";
 import { errMsg } from "../../utils/format";
 
 export default function Properties() {
@@ -11,7 +12,9 @@ export default function Properties() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [areas, setAreas] = useState({ district: "", wards: [] });
   const [form] = Form.useForm();
+  useEffect(() => { publicApi.areas().then((r) => setAreas(r.data)).catch(() => {}); }, []);
 
   function openModal(rec) {
     setEditing(rec || null);
@@ -44,6 +47,7 @@ export default function Properties() {
   const columns = [
     { title: "Tên khu trọ", dataIndex: "propertyName", render: (v) => <b>{v}</b> },
     { title: "Địa chỉ", dataIndex: "address", render: (v) => v || "—" },
+    { title: "Phường", dataIndex: "ward", render: (v, r) => (v ? `${v}, ${r.district}` : <span style={{ color: "#cf1322" }}>Chưa chọn</span>) },
     { title: "Số phòng", dataIndex: "roomCount", align: "center" },
     {
       title: "", align: "right", width: 120,
@@ -71,7 +75,10 @@ export default function Properties() {
           <Form.Item name="propertyName" label="Tên khu trọ" rules={[{ required: true, message: "Vui lòng nhập tên khu trọ" }]}>
             <Input maxLength={150} />
           </Form.Item>
-          <Form.Item name="address" label="Địa chỉ"><Input maxLength={300} /></Form.Item>
+          <Form.Item name="address" label="Địa chỉ (số nhà, đường)"><Input maxLength={300} /></Form.Item>
+          <Form.Item name="ward" label={`Phường (${areas.district})`} extra="Cần chọn phường để đăng phòng công khai cho người thuê.">
+            <Select allowClear placeholder="Chọn phường" options={areas.wards.map((w) => ({ value: w, label: w }))} />
+          </Form.Item>
           <Form.Item name="description" label="Mô tả"><Input.TextArea rows={3} maxLength={500} /></Form.Item>
         </Form>
       </Modal>

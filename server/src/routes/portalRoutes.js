@@ -1,0 +1,10 @@
+import { Router } from "express";
+import * as c from "../controllers/portalController.js";
+const r = Router();
+r.post("/requests", c.createRequest);
+r.get("/requests", c.myRequests);
+r.post("/requests/:id/cancel", c.cancelRequest);
+r.get("/contracts", c.myContracts);
+r.get("/invoices", c.myInvoices);
+r.get("/invoices/:id", c.myInvoice);
+export default r;

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, message } from "antd";
+import { Button, Card, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, message } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import PageHeader from "../../components/common/PageHeader";
 import StatusTag from "../../components/common/StatusTag";
 import MoneyInput from "../../components/common/MoneyInput";
+import ImageUploader from "../../components/common/ImageUploader";
 import useLoad from "../../hooks/useLoad";
 import { propertyApi, roomApi } from "../../services/stayhubService";
 import { errMsg, fmtDate, money, OPERATIONAL, ROOM_STATUS, toOptions } from "../../utils/format";
@@ -20,8 +21,8 @@ export default function Rooms() {
   function openModal(rec) {
     setEditing(rec || null);
     form.resetFields();
-    if (rec) form.setFieldsValue(rec);
-    else form.setFieldsValue({ propertyId: filters.propertyId, operationalStatus: "active" });
+    if (rec) form.setFieldsValue({ ...rec, isListed: !!rec.isListed, imageUrls: rec.images || [] });
+    else form.setFieldsValue({ propertyId: filters.propertyId, operationalStatus: "active", isListed: false, imageUrls: [] });
     setOpen(true);
   }
   async function submit(values) {
@@ -53,6 +54,7 @@ export default function Rooms() {
     { title: "Trạng thái", dataIndex: "displayRoomStatus", render: (v) => <StatusTag map={ROOM_STATUS} value={v} /> },
     { title: "Người thuê", dataIndex: "tenantName", render: (v, r) => (v ? `${v}${r.tenantPhone ? ` · ${r.tenantPhone}` : ""}` : "—") },
     { title: "Hết hạn HĐ", dataIndex: "endDate", render: (v, r) => (r.contractId ? (v ? fmtDate(v) : "Không thời hạn") : "—") },
+    { title: "Đăng công khai", dataIndex: "isListed", render: (v) => (v ? <Tag color="blue">Đang đăng</Tag> : <Tag>Không</Tag>) },
     { title: "Công nợ", dataIndex: "outstandingDebt", render: (v) => (v > 0 ? <span style={{ color: "#cf1322" }}>{money(v)}</span> : "—") },
     {
       title: "",
@@ -106,7 +108,12 @@ export default function Rooms() {
           <Form.Item name="listedRent" label="Giá thuê niêm yết"><MoneyInput /></Form.Item>
           <Form.Item name="defaultDeposit" label="Tiền cọc mặc định"><MoneyInput /></Form.Item>
           <Form.Item name="operationalStatus" label="Trạng thái vận hành"><Select options={OPERATIONAL} /></Form.Item>
-          <Form.Item name="note" label="Ghi chú"><Input.TextArea rows={2} maxLength={500} /></Form.Item>
+          <Form.Item name="note" label="Mô tả / ghi chú"><Input.TextArea rows={2} maxLength={500} /></Form.Item>
+          <Form.Item name="imageUrls" label="Ảnh phòng"><ImageUploader /></Form.Item>
+          <Form.Item name="isListed" label="Đăng công khai cho người thuê tìm" valuePropName="checked"
+            extra="Cần: khu trọ đã chọn phường, giá thuê > 0 và ít nhất 1 ảnh. Phòng đang có hợp đồng sẽ tự ẩn khỏi trang người thuê.">
+            <Switch />
+          </Form.Item>
         </Form>
       </Modal>
     </div>
