@@ -13,8 +13,9 @@ const conn = await mysql.createConnection({
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
+  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
   multipleStatements: true,
-  charset: "utf8mb4",
+  charset: "UTF8MB4_0900_AI_CI",
 });
 try {
   await conn.query(sql);
