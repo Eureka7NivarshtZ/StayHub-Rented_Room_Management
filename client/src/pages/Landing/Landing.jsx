@@ -99,6 +99,9 @@ export default function Landing() {
               </Link>
             ) : (
               <>
+                <Link to="/tenant" className="lp-login">
+                  Tìm phòng
+                </Link>
                 <Link to="/login" className="lp-login">
                   Đăng nhập
                 </Link>

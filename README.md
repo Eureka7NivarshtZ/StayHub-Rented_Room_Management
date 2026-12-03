@@ -42,11 +42,11 @@ The system follows a model in which one landlord can manage multiple rental prop
 - Monitor and manage the system.
 
 ## 5. Planned Technologies
-- **Frontend:** HTML, SCSS, JavaScript, ReactJS.
+- **Frontend:** HTML, CSS, JavaScript, ReactJS.
 - **Backend:** Node.js, Express.js.
 - **Database:** MySQL.
 - **Version Control:** Git and GitHub.
-- **Deployment:**Frontend: Vercel,Backend + Database: Railway.
+- **Deployment:** Vercel.
 
 ## 6. Project Structure
 ```
@@ -72,3 +72,12 @@ Business requirements and system features will be implemented and updated progre
 ## 8. Author
 NguyenTranAnhLuan_DH52301099
 Saigon Technology University (STU)
+
+
+### Site người thuê (`/tenant`)
+- Người thuê xem phòng trống ở Quận 8 (không cần đăng nhập), lọc theo phường/giá, xem chi tiết có bản đồ.
+- Đăng ký tài khoản **Người thuê**, bấm "Tôi muốn thuê phòng này" → chủ trọ duyệt ở mục **Yêu cầu thuê**, hai bên chat (polling 3 giây).
+- Sau khi chủ trọ lập hợp đồng, người thuê xem hợp đồng và hóa đơn của mình.
+- Chủ trọ bật "Đăng công khai" ở trang Phòng (cần chọn phường cho khu trọ, có giá và ít nhất 1 ảnh).
+- Ảnh tải lên Cloudinary: tạo `client/.env` từ `client/.env.example` (cloud name + unsigned upload preset).
+- Database đã có sẵn: chạy `database/migrations/001_tenant_portal.sql` một lần. Cài mới: chỉ cần `schema.sql`.
