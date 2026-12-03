@@ -43,3 +43,11 @@ export const OPERATIONAL = [
 ];
 export const toOptions = (map) =>
   Object.entries(map).map(([value, v]) => ({ value, label: v.label }));
+
+export const REQUEST_STATUS = {
+  pending: { label: "Chờ duyệt", color: "warning" },
+  accepted: { label: "Đã chấp nhận", color: "success" },
+  rejected: { label: "Bị từ chối", color: "error" },
+  cancelled: { label: "Đã hủy", color: "default" },
+};
+export const fmtTime = (v) => (v ? dayjs(v).format("HH:mm DD/MM") : "");

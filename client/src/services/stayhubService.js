@@ -38,3 +38,28 @@ export const invoiceApi = {
   addPayment: (id, body) => post(`/invoices/${id}/payments`, body),
   cancel: (id) => post(`/invoices/${id}/cancel`),
 };
+
+/* ----- Site người thuê, yêu cầu thuê, chat ----- */
+export const publicApi = {
+  areas: () => get("/public/areas"),
+  rooms: (params) => get("/public/rooms", params),
+  room: (id) => get(`/public/rooms/${id}`),
+};
+export const portalApi = {
+  createRequest: (body) => post("/portal/requests", body),
+  requests: () => get("/portal/requests"),
+  cancelRequest: (id) => post(`/portal/requests/${id}/cancel`),
+  contracts: () => get("/portal/contracts"),
+  invoices: () => get("/portal/invoices"),
+  invoice: (id) => get(`/portal/invoices/${id}`),
+};
+export const requestApi = {
+  list: (params) => get("/requests", params),
+  accept: (id) => post(`/requests/${id}/accept`),
+  reject: (id) => post(`/requests/${id}/reject`),
+};
+export const chatApi = {
+  list: (id, after = 0) => get(`/chat/${id}/messages`, { after }),
+  send: (id, body) => post(`/chat/${id}/messages`, { body }),
+  unread: () => get("/chat/unread"),
+};
