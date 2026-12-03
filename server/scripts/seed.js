@@ -3,6 +3,7 @@ import "dotenv/config";
 import bcrypt from "bcrypt";
 import pool from "../src/config/database.js";
 import { today, addDays } from "../src/utils/dates.js";
+import { DISTRICT } from "../src/config/area.js";
 
 const EMAIL = "demo@stayhub.vn";
 const PASSWORD = "123456";
@@ -19,12 +20,14 @@ try {
   const ins = async (sql, args) => (await conn.query(sql, args))[0].insertId;
   const hash = await bcrypt.hash(PASSWORD, 12);
   const uid = await ins("INSERT INTO users(full_name,email,phone,password_hash) VALUES(?,?,?,?)", ["Chủ trọ Demo", EMAIL, "0900000000", hash]);
-  const pA = await ins("INSERT INTO properties(owner_id,property_name,address) VALUES(?,?,?)", [uid, "Khu trọ A", "12 Nguyễn Văn Linh, Q.7, TP.HCM"]);
-  const pB = await ins("INSERT INTO properties(owner_id,property_name,address) VALUES(?,?,?)", [uid, "Khu trọ B", "45 Lê Văn Lương, Q.7, TP.HCM"]);
+  const pA = await ins("INSERT INTO properties(owner_id,property_name,address,district,ward) VALUES(?,?,?,?,?)", [uid, "Khu trọ A", "12 Phạm Hùng", DISTRICT, "Phường 4"]);
+  const pB = await ins("INSERT INTO properties(owner_id,property_name,address,district,ward) VALUES(?,?,?,?,?)", [uid, "Khu trọ B", "45 Dương Bá Trạc", DISTRICT, "Phường 1"]);
   const room = (p, n, fl, rent) => ins("INSERT INTO rooms(property_id,room_name,floor,area,listed_rent,default_deposit,max_occupants) VALUES(?,?,?,?,?,?,?)", [p, n, fl, 20, rent, rent, 3]);
   const r101 = await room(pA, "P.101", 1, 2500000);
   const r102 = await room(pA, "P.102", 1, 2600000);
-  await room(pA, "P.103", 1, 2500000);
+  const r103 = await room(pA, "P.103", 1, 2500000);
+  await conn.query("UPDATE rooms SET is_listed=1 WHERE room_id=?", [r103]); // phòng trống đăng công khai (chưa có ảnh)
+  await ins("INSERT INTO users(full_name,email,phone,role,password_hash) VALUES(?,?,?,?,?)", ["Người thuê Demo", "tenant@stayhub.vn", "0911000000", "tenant", hash]);
   await room(pB, "P.201", 2, 3000000);
   const t1 = await ins("INSERT INTO tenants(owner_id,full_name,phone,id_number) VALUES(?,?,?,?)", [uid, "Nguyễn Minh Anh", "0911111111", "079200000001"]);
   const t2 = await ins("INSERT INTO tenants(owner_id,full_name,phone,id_number) VALUES(?,?,?,?)", [uid, "Trần Hoàng Nam", "0922222222", "079200000002"]);
@@ -57,7 +60,7 @@ try {
   await item(nuoc, readW, "Nước (10 → 14)", "m³", 4, 20000);
   await conn.query("INSERT INTO payments(invoice_id,paid_at,amount,method,reference_code) VALUES(?,NOW(),?,?,?)", [inv, 1500000, "bank_transfer", "DEMO-001"]);
   await conn.commit();
-  console.log(`✔ Đã tạo dữ liệu mẫu. Đăng nhập: ${EMAIL} / ${PASSWORD}`);
+  console.log(`✔ Đã tạo dữ liệu mẫu. Chủ trọ: ${EMAIL} / ${PASSWORD} — Người thuê: tenant@stayhub.vn / ${PASSWORD}`);
 } catch (e) {
   await conn.rollback();
   console.error("✖ Seed thất bại:", e.sqlMessage || e.message);
