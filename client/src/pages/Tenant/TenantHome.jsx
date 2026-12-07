@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card, Col, Empty, Input, Pagination, Row, Select, Space, Tag, Typography, message } from "antd";
+import { Card, Col, Empty, Input, Pagination, Row, Select, Tag, Typography, message } from "antd";
 import { EnvironmentOutlined, PictureOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { publicApi } from "../../services/stayhubService";
@@ -45,13 +45,15 @@ export default function TenantHome() {
       <div className="hero">
         <h1>Tìm phòng trọ tại {areas.district || "khu vực của bạn"}</h1>
         <p>Xem phòng trống, gửi yêu cầu và trò chuyện trực tiếp với chủ trọ.</p>
-        <Space wrap>
-          <Input.Search allowClear placeholder="Tìm theo tên khu trọ, địa chỉ" style={{ width: 280 }} onSearch={(v) => set({ q: v })} />
-          <Select allowClear placeholder="Tất cả phường" style={{ width: 170 }} value={f.ward}
-            options={areas.wards.map((w) => ({ value: w, label: w }))} onChange={(v) => set({ ward: v })} />
-          <Select style={{ width: 160 }} value={f.price} options={PRICES} onChange={(v) => set({ price: v })} />
-          <Select style={{ width: 160 }} value={f.sort} options={SORTS} onChange={(v) => set({ sort: v })} />
-        </Space>
+        <Row gutter={[10, 10]}>
+          <Col xs={24} md={10}><Input.Search allowClear placeholder="Tìm theo tên khu trọ, địa chỉ" onSearch={(v) => set({ q: v })} /></Col>
+          <Col xs={12} md={5}>
+            <Select allowClear placeholder="Tất cả phường" style={{ width: "100%" }} value={f.ward}
+              options={areas.wards.map((w) => ({ value: w, label: w }))} onChange={(v) => set({ ward: v })} />
+          </Col>
+          <Col xs={12} md={5}><Select style={{ width: "100%" }} value={f.price} options={PRICES} onChange={(v) => set({ price: v })} /></Col>
+          <Col xs={24} md={4}><Select style={{ width: "100%" }} value={f.sort} options={SORTS} onChange={(v) => set({ sort: v })} /></Col>
+        </Row>
       </div>
 
       <Typography.Text type="secondary">{loading ? "Đang tải..." : `${total} phòng phù hợp`}</Typography.Text>

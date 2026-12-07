@@ -55,12 +55,13 @@ export default function RoomDetail() {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${room.address || ""}, ${room.ward}, ${room.district}`)}&output=embed`;
 
   return (
+    <div className="room-detail">
     <Row gutter={[20, 20]}>
       <Col xs={24} lg={16}>
         <Card styles={{ body: { padding: 12 } }}>
           {room.images.length ? (
             <Image.PreviewGroup>
-              <Image src={room.images[active]} width="100%" height={380} style={{ objectFit: "cover", borderRadius: 10 }} />
+              <Image src={room.images[active]} width="100%" height="min(380px, 62vw)" style={{ objectFit: "cover", borderRadius: 10 }} />
               <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                 {room.images.map((u, i) => (
                   <img key={u} src={u} alt="" onClick={() => setActive(i)} style={{ width: 84, height: 64, objectFit: "cover", borderRadius: 8, cursor: "pointer", outline: i === active ? "2px solid #2563eb" : "none" }} />
@@ -101,7 +102,7 @@ export default function RoomDetail() {
       </Col>
 
       <Col xs={24} lg={8}>
-        <Card style={{ position: "sticky", top: 84 }}>
+        <Card className="rent-card" style={{ position: "sticky", top: 84 }}>
           <Typography.Text type="secondary">Giá thuê</Typography.Text>
           <div style={{ fontSize: 28, fontWeight: 800, color: "#2563eb" }}>{money(room.listedRent)}<small style={{ fontSize: 14, fontWeight: 400, color: "#667085" }}> / tháng</small></div>
           <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
@@ -122,5 +123,10 @@ export default function RoomDetail() {
         </Form>
       </Modal>
     </Row>
+    <div className="rent-bar">
+      <div className="price">{money(room.listedRent)}<small>/ tháng</small></div>
+      <Button type="primary" size="large" icon={<MessageOutlined />} onClick={wantRent}>Tôi muốn thuê</Button>
+    </div>
+    </div>
   );
 }

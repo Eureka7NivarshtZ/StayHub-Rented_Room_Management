@@ -3,6 +3,7 @@ import { Button, Empty, Input, message } from "antd";
 import { SendOutlined } from "@ant-design/icons";
 import { chatApi } from "../../services/stayhubService";
 import { errMsg, fmtTime } from "../../utils/format";
+import { REFRESH_EVENT } from "../../hooks/useNotifications";
 
 const POLL_MS = 3000;
 
@@ -25,6 +26,7 @@ export default function ChatPanel({ requestId, meId, canSendHint = true, onStatu
       onStatus?.(r.status);
       if (r.data.length) {
         lastId.current = r.data[r.data.length - 1].messageId;
+        window.dispatchEvent(new Event(REFRESH_EVENT)); // tin vừa được đánh dấu đã đọc -> cập nhật chuông ngay
         setMsgs((cur) => {
           const have = new Set(cur.map((m) => m.messageId));
           return [...cur, ...r.data.filter((m) => !have.has(m.messageId))];
@@ -67,7 +69,7 @@ export default function ChatPanel({ requestId, meId, canSendHint = true, onStatu
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: 420, border: "1px solid #e8edf4", borderRadius: 10, background: "#fff" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "min(62vh, 460px)", minHeight: 320, border: "1px solid #e8edf4", borderRadius: 10, background: "#fff" }}>
       <div ref={box} style={{ flex: 1, overflowY: "auto", padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
         {msgs.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có tin nhắn" style={{ margin: "auto" }} />}
         {msgs.map((m) => {

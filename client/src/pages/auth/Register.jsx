@@ -49,6 +49,7 @@ export default function Register() {
       </section>
       <section className="auth-form-panel">
         <div className="auth-form">
+          <div className="auth-mobile-logo">StayHub</div>
           <h2>Tạo tài khoản</h2>
           <div className="auth-subtitle">
             Chọn loại tài khoản bạn cần.

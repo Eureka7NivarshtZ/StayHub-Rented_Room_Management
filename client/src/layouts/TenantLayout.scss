@@ -98,3 +98,85 @@ $border: #e8edf4;
     color: #cbd5e1;
   }
 }
+
+.tenant-topbar .tenant-burger {
+  width: 38px;
+  height: 38px;
+  border: 1px solid $border;
+  border-radius: 50%;
+}
+.tenant-topbar .inner {
+  gap: 14px;
+}
+
+/* Thanh "Tôi muốn thuê" cố định ở đáy trên điện thoại/máy tính bảng */
+.rent-bar {
+  display: none;
+}
+.room-detail {
+  min-width: 0;
+}
+
+@media (max-width: 991px) {
+  .rent-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid $border;
+    box-shadow: 0 -4px 14px rgba(16, 24, 40, 0.06);
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2563eb;
+      line-height: 1.2;
+      small {
+        display: block;
+        font-weight: 400;
+        font-size: 12px;
+        color: #667085;
+      }
+    }
+  }
+  .room-detail {
+    padding-bottom: 76px;
+  }
+  .rent-card {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .tenant-topbar .inner {
+    height: 58px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .tenant-content {
+    padding: 14px 12px 28px;
+  }
+  .hero {
+    padding: 18px 16px;
+    border-radius: 12px;
+    h1 {
+      font-size: 21px;
+    }
+  }
+  .room-card .room-cover {
+    height: 190px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tenant-topbar .brand-text,
+  .tenant-user-name {
+    display: none;
+  }
+}

@@ -21,3 +21,85 @@ body {
   margin: 0 0 24px;
   color: #667085;
 }
+
+/* ---------- Giao diện chung ---------- */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  .page-description {
+    margin-bottom: 0;
+  }
+}
+.ant-card {
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background: #f8fafc;
+  font-weight: 600;
+}
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: #f8fbff;
+}
+.ant-modal .ant-space {
+  flex-wrap: wrap;
+}
+img {
+  max-width: 100%;
+}
+
+/* ---------- Máy tính bảng ---------- */
+@media (max-width: 991px) {
+  .ant-modal .ant-modal-content {
+    padding: 18px;
+  }
+}
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 575px) {
+  .page-heading {
+    font-size: 21px;
+  }
+  .page-header {
+    > div:last-child {
+      width: 100%;
+    }
+    .ant-btn-primary {
+      width: 100%;
+    }
+  }
+  .ant-card .ant-card-body {
+    padding: 14px;
+  }
+  .ant-card .ant-card-head {
+    padding: 0 14px;
+  }
+  .ant-drawer .ant-drawer-body {
+    padding: 14px;
+  }
+  .ant-table-wrapper .ant-table-thead > tr > th,
+  .ant-table-wrapper .ant-table-tbody > tr > td {
+    padding: 10px 8px;
+  }
+  .ant-pagination .ant-pagination-options {
+    display: none;
+  }
+  /* Form trong modal: các ô xếp dọc, rộng hết cỡ */
+  .ant-modal .ant-space,
+  .ant-modal .ant-space-item {
+    width: 100%;
+  }
+  .ant-modal .ant-input-number,
+  .ant-modal .ant-picker,
+  .ant-modal .ant-select {
+    width: 100% !important;
+  }
+  .ant-modal .ant-form-inline .ant-form-item {
+    width: 100%;
+    margin-inline-end: 0;
+  }
+}

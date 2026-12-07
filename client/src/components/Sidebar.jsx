@@ -9,8 +9,7 @@ import {
   SettingOutlined,
   MessageOutlined,
 } from "@ant-design/icons";
-import { Badge, Menu } from "antd";
-import useUnread from "../hooks/useUnread";
+import { Menu } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const items = [
@@ -25,18 +24,11 @@ const items = [
   { key: "/settings", icon: <SettingOutlined />, label: "Cài đặt" },
 ];
 
-export default function Sidebar({ collapsed }) {
+export default function Sidebar({ collapsed, inDrawer = false, onNavigate }) {
   const nav = useNavigate(),
     loc = useLocation();
-  const { unreadMessages, pendingRequests } = useUnread(true);
-  const badge = unreadMessages + pendingRequests;
-  const menuItems = items.map((i) =>
-    i.key === "/requests"
-      ? { ...i, label: <Badge count={badge} size="small" offset={[10, 0]}>{i.label}</Badge> }
-      : i,
-  );
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${inDrawer ? " sidebar--drawer" : ""}`}>
       <div className="brand">
         <span className="brand-mark">S</span>
         {!collapsed && (
@@ -55,8 +47,11 @@ export default function Sidebar({ collapsed }) {
           selectedKeys={[
             items.find((i) => loc.pathname.startsWith(i.key))?.key,
           ]}
-          items={menuItems}
-          onClick={({ key }) => nav(key)}
+          items={items}
+          onClick={({ key }) => {
+            nav(key);
+            onNavigate?.();
+          }}
         />
       </div>
       {!collapsed && (

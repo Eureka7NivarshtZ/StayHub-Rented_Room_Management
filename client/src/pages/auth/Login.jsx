@@ -44,6 +44,7 @@ export default function Login() {
       </section>
       <section className="auth-form-panel">
         <div className="auth-form">
+          <div className="auth-mobile-logo">StayHub</div>
           <h2>Chào mừng trở lại!</h2>
           <div className="auth-subtitle">
             Đăng nhập bằng tài khoản chủ trọ hoặc người thuê.

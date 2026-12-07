@@ -33,7 +33,7 @@ export default function Dashboard() {
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} xl={12}>
           <Card title="Hợp đồng sắp hết hạn (30 ngày)">
-            <Table size="small" rowKey="contractId" pagination={false} dataSource={d.expiringContracts}
+            <Table size="small" rowKey="contractId" pagination={false} scroll={{ x: true }} dataSource={d.expiringContracts}
               locale={{ emptyText: <Empty description="Không có" /> }}
               columns={[
                 { title: "Phòng", render: (_, r) => `${r.propertyName} - ${r.roomName}` },
@@ -45,7 +45,7 @@ export default function Dashboard() {
         </Col>
         <Col xs={24} xl={12}>
           <Card title="Hóa đơn quá hạn">
-            <Table size="small" rowKey="invoiceId" pagination={false} dataSource={d.overdueInvoices}
+            <Table size="small" rowKey="invoiceId" pagination={false} scroll={{ x: true }} dataSource={d.overdueInvoices}
               locale={{ emptyText: <Empty description="Không có" /> }}
               columns={[
                 { title: "Phòng", render: (_, r) => `${r.propertyName} - ${r.roomName}` },
@@ -71,7 +71,7 @@ export default function Dashboard() {
         </Col>
         <Col xs={24} xl={10}>
           <Card title="Doanh thu 6 tháng gần nhất">
-            <Table size="small" rowKey="month" pagination={false} dataSource={d.monthlyRevenue}
+            <Table size="small" rowKey="month" pagination={false} scroll={{ x: true }} dataSource={d.monthlyRevenue}
               locale={{ emptyText: <Empty description="Chưa có khoản thu" /> }}
               columns={[
                 { title: "Tháng", dataIndex: "month" },

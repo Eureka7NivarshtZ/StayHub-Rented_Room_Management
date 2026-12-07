@@ -32,7 +32,7 @@ export default function MyRequests() {
         emptyText="Bạn chưa gửi yêu cầu thuê nào"
         renderDetail={(r, reload) => (
           <>
-            <Descriptions size="small" column={2} bordered>
+            <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
               <Descriptions.Item label="Phòng">{r.propertyName} - {r.roomName}</Descriptions.Item>
               <Descriptions.Item label="Trạng thái"><StatusTag map={REQUEST_STATUS} value={r.status} /></Descriptions.Item>
               <Descriptions.Item label="Chủ trọ">{r.landlordName}</Descriptions.Item>

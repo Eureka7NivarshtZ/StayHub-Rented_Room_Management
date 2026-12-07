@@ -9,10 +9,10 @@ import { CONTRACT_STATUS, fmtDate, fmtDateTime, METHODS, money, PAYMENT_STATUS }
 function InvoiceDrawer({ id, onClose }) {
   const [inv, loading] = useLoad(() => (id ? portalApi.invoice(id) : Promise.resolve({ data: null })), [id], null);
   return (
-    <Drawer title={inv ? `Hóa đơn ${inv.invoiceCode}` : "Hóa đơn"} open={!!id} onClose={onClose} width={640} loading={loading && !inv}>
+    <Drawer title={inv ? `Hóa đơn ${inv.invoiceCode}` : "Hóa đơn"} open={!!id} onClose={onClose} width="min(640px, 100vw)" loading={loading && !inv}>
       {inv && (
         <>
-          <Descriptions size="small" column={2} bordered>
+          <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label="Phòng">{inv.propertyName} - {inv.roomName}</Descriptions.Item>
             <Descriptions.Item label="Kỳ thu">{fmtDate(inv.periodStart)} – {fmtDate(inv.periodEnd)}</Descriptions.Item>
             <Descriptions.Item label="Hạn thanh toán">{fmtDate(inv.dueDate)}</Descriptions.Item>

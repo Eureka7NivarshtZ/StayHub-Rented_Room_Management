@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Button, Descriptions, Popconfirm, Segmented, Space, message } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import PageHeader from "../../components/common/PageHeader";
 import RequestBoard from "../../components/common/RequestBoard";
 import StatusTag from "../../components/common/StatusTag";
@@ -11,6 +11,7 @@ import { errMsg, fmtDate, fmtTime, REQUEST_STATUS } from "../../utils/format";
 export default function Requests() {
   const { user } = useAuth();
   const [filter, setFilter] = useState("all");
+  const [params] = useSearchParams();
 
   async function decide(fn, id, reload) {
     try {
@@ -29,13 +30,14 @@ export default function Requests() {
       <RequestBoard
         key={filter}
         meId={user?.id}
+        initialId={params.get("open")}
         fetcher={() => requestApi.list(filter === "all" ? {} : { status: filter })}
         titleOf={(r) => r.tenantName}
         subtitleOf={(r) => `${r.propertyName} - ${r.roomName}`}
         emptyText="Chưa có yêu cầu thuê nào"
         renderDetail={(r, reload) => (
           <>
-            <Descriptions size="small" column={2} bordered>
+            <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
               <Descriptions.Item label="Người thuê">{r.tenantName}</Descriptions.Item>
               <Descriptions.Item label="Trạng thái"><StatusTag map={REQUEST_STATUS} value={r.status} /></Descriptions.Item>
               <Descriptions.Item label="Điện thoại">{r.tenantPhone || "—"}</Descriptions.Item>
