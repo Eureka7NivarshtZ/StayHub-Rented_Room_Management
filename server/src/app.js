@@ -13,6 +13,7 @@ import publicRoutes from "./routes/publicRoutes.js";
 import portalRoutes from "./routes/portalRoutes.js";
 import requestRoutes from "./routes/requestRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 import auth from "./middleware/authMiddleware.js";
 import { requireRole } from "./middleware/roleMiddleware.js";
 import errorMiddleware, { notFoundHandler } from "./middleware/errorMiddleware.js";
@@ -41,6 +42,7 @@ const landlord = [auth, requireRole("landlord")];
 const tenant = [auth, requireRole("tenant")];
 app.use("/api/auth", authRoutes);
 app.use("/api/public", publicRoutes); // không cần đăng nhập: danh sách phòng cho người thuê
+app.use("/api/notifications", auth, notificationRoutes); // chuông thông báo (cả hai vai trò)
 app.use("/api/chat", auth, chatRoutes); // cả chủ trọ và người thuê
 app.use("/api/portal", ...tenant, portalRoutes); // người thuê
 app.use("/api/dashboard", ...landlord, dashboardRoutes);

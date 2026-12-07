@@ -39,21 +39,3 @@ export async function sendMessage(req, res) {
   const [rows] = await pool.query("SELECT message_id, sender_id, body, created_at FROM messages WHERE message_id=?", [r.insertId]);
   res.status(201).json({ data: rows[0] });
 }
-
-// Số tin chưa đọc (cả hai vai trò) + số yêu cầu đang chờ duyệt (chủ trọ) để hiện huy hiệu trên menu.
-export async function unread(req, res) {
-  const [[m]] = await pool.query(
-    `SELECT COUNT(*) AS n FROM messages m
-     JOIN rental_requests rr ON rr.request_id=m.request_id
-     JOIN rooms r ON r.room_id=rr.room_id JOIN properties p ON p.property_id=r.property_id
-     WHERE m.read_at IS NULL AND m.sender_id<>? AND (rr.tenant_user_id=? OR p.owner_id=?)`,
-    [req.user.id, req.user.id, req.user.id]);
-  let pending = 0;
-  if ((req.user.role || "landlord") === "landlord") {
-    const [[p]] = await pool.query(
-      `SELECT COUNT(*) AS n FROM rental_requests rr JOIN rooms r ON r.room_id=rr.room_id
-       JOIN properties p ON p.property_id=r.property_id WHERE p.owner_id=? AND rr.status='pending'`, [req.user.id]);
-    pending = p.n;
-  }
-  res.json({ data: { unreadMessages: m.n, pendingRequests: pending } });
-}

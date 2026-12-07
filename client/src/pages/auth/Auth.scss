@@ -53,7 +53,20 @@
   color: #2563eb;
   font-weight: 600;
 }
+.auth-mobile-logo {
+  display: none;
+  font-size: 24px;
+  font-weight: 800;
+  color: #2563eb;
+  margin-bottom: 18px;
+}
 @media (max-width: 760px) {
+  .auth-mobile-logo {
+    display: block;
+  }
+  .auth-form h2 {
+    font-size: 26px;
+  }
   .auth-page {
     grid-template-columns: 1fr;
   }

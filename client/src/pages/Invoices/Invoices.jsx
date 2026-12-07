@@ -156,7 +156,7 @@ function InvoiceDrawer({ invoiceId, onClose, onChanged }) {
   const editable = inv && inv.paymentStatus !== "cancelled";
 
   return (
-    <Drawer title={inv ? `Hóa đơn ${inv.invoiceCode}` : "Hóa đơn"} open={!!invoiceId} onClose={onClose} width={720} loading={loading && !inv}
+    <Drawer title={inv ? `Hóa đơn ${inv.invoiceCode}` : "Hóa đơn"} open={!!invoiceId} onClose={onClose} width="min(720px, 100vw)" loading={loading && !inv}
       extra={inv && editable && (
         <Space>
           {inv.balance > 0 && <Button type="primary" onClick={openPay}>Thu tiền</Button>}
@@ -169,7 +169,7 @@ function InvoiceDrawer({ invoiceId, onClose, onChanged }) {
       )}>
       {inv && (
         <>
-          <Descriptions size="small" column={2} bordered>
+          <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
             <Descriptions.Item label="Phòng">{inv.propertyName} - {inv.roomName}</Descriptions.Item>
             <Descriptions.Item label="Người thuê">{inv.tenantName}</Descriptions.Item>
             <Descriptions.Item label="Kỳ thu">{fmtDate(inv.periodStart)} – {fmtDate(inv.periodEnd)}</Descriptions.Item>

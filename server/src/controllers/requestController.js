@@ -58,6 +58,9 @@ async function decide(req, res, next, status) {
       }
       await conn.query("INSERT INTO messages(request_id,sender_id,body) VALUES(?,?,?)",
         [rid, req.user.id, "Mình đã chấp nhận yêu cầu thuê của bạn. Hãy nhắn để hẹn lịch xem phòng nhé!"]);
+    } else {
+      await conn.query("INSERT INTO messages(request_id,sender_id,body) VALUES(?,?,?)",
+        [rid, req.user.id, "Rất tiếc, mình chưa thể nhận yêu cầu thuê này. Cảm ơn bạn đã quan tâm!"]);
     }
   });
   res.json({
