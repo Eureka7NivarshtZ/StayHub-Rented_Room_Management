@@ -61,5 +61,5 @@ export const requestApi = {
 export const chatApi = {
   list: (id, after = 0) => get(`/chat/${id}/messages`, { after }),
   send: (id, body) => post(`/chat/${id}/messages`, { body }),
-  unread: () => get("/chat/unread"),
 };
+export const notificationApi = { list: () => get("/notifications") };

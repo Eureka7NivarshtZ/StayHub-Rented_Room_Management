@@ -1,15 +1,17 @@
-import { Avatar, Badge, Button, Dropdown, Space } from "antd";
+import { Avatar, Button, Dropdown, Space } from "antd";
 import {
-  BellOutlined,
   DownOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
+  MenuOutlined,
   MenuUnfoldOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import NotificationBell from "./common/NotificationBell";
 
-export default function Header({ collapsed, onToggle }) {
+export default function Header({ collapsed, isMobile, onToggle }) {
   const { user, signOut } = useAuth(),
     nav = useNavigate();
   const name = user?.fullName || "Chủ trọ";
@@ -22,6 +24,7 @@ export default function Header({ collapsed, onToggle }) {
     .toUpperCase();
 
   const items = [
+    { key: "settings", label: "Cài đặt tài khoản", icon: <SettingOutlined />, onClick: () => nav("/settings") },
     {
       key: "logout",
       label: "Đăng xuất",
@@ -32,6 +35,7 @@ export default function Header({ collapsed, onToggle }) {
       },
     },
   ];
+  const toggleIcon = isMobile ? <MenuOutlined /> : collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />;
 
   return (
     <header className="topbar">
@@ -39,8 +43,8 @@ export default function Header({ collapsed, onToggle }) {
         <Button
           className="topbar-toggle"
           type="text"
-          aria-label={collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
-          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          aria-label={isMobile ? "Mở menu" : collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}
+          icon={toggleIcon}
           onClick={onToggle}
         />
         <div className="topbar-title">
@@ -49,25 +53,15 @@ export default function Header({ collapsed, onToggle }) {
         </div>
       </div>
       <div className="topbar-right">
-        <Badge dot={false}>
-          <Button
-            className="topbar-toggle"
-            type="text"
-            aria-label="Thông báo"
-            icon={<BellOutlined />}
-          />
-        </Badge>
+        <NotificationBell />
         <Dropdown menu={{ items }} trigger={["click"]}>
           <Button className="topbar-user" type="text">
             <Space>
-              <Avatar
-                size={28}
-                style={{ background: "#d1fae5", color: "#047857" }}
-              >
+              <Avatar size={28} style={{ background: "#d1fae5", color: "#047857" }}>
                 {initials}
               </Avatar>
               <span className="topbar-user-name">{name}</span>
-              <DownOutlined />
+              <DownOutlined className="topbar-user-caret" />
             </Space>
           </Button>
         </Dropdown>
