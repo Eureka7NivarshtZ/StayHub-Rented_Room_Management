@@ -112,7 +112,7 @@ $amber: #d98a0b;
 /* ---------- Hero ---------- */
 .lp-hero {
   padding: 72px 0 88px;
-  background: linear-gradient(180deg, $paper 0%, #fff 100%);
+  background: $paper;
 }
 
 .lp-hero-inner {

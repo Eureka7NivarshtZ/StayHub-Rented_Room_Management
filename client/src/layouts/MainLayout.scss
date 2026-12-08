@@ -116,8 +116,13 @@ $header-height: 70px;
   width: 100%;
 
   .ant-menu-item {
-    padding-inline: 0 !important;
-    text-align: center;
+    padding-inline: calc(50% - 8px) !important;
+    justify-content: center !important;
+
+    .ant-menu-item-icon,
+    .ant-menu-item-icon + span {
+      margin-inline: 0 !important;
+    }
   }
 }
 
